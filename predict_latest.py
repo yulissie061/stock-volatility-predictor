@@ -19,12 +19,21 @@ import pandas as pd
 from arch import arch_model
 
 from data import TICKERS, PRIMARY, DATA_DIR, download_all
-from features import (FEATURE_COLUMNS, HORIZON, TRADING_DAYS,
-                      build_features)
+from features import (ALL_FEATURE_COLUMNS, HORIZON, TRADING_DAYS,
+                      build_dataset)
 from models import train_lightgbm
 from strategy import TARGET_VOL, MAX_LEVERAGE
 
 AS_OF = pd.Timestamp("2026-12-21")
+
+# Final model parameters: the modal winning combination from the
+# walk forward tuning in tuning.py (2026-12-22, backlog 4). Learning
+# rate 0.03 won in all 7 folds; num_leaves 15, min_child_samples 20,
+# colsample_bytree 0.8 was the single most frequent winner (2022,
+# 2023, 2024 folds). The tuned walk forward test metrics are in
+# results/metrics.json under lightgbm_tuned.
+FINAL_PARAMS = dict(num_leaves=15, learning_rate=0.03,
+                    min_child_samples=20, colsample_bytree=0.8)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
 GARCH_WINDOW = 1000
@@ -102,21 +111,24 @@ def build_latest_forecast(frames=None):
     if frames is None:
         frames, data_note = load_frames()
 
-    feat_frames = {t: build_features(frames[t]) for t in TICKERS}
+    # Pooled dataset including the cross sectional features, which are
+    # computed per date across tickers inside build_dataset.
+    pooled_all = build_dataset(frames)
+    feat_frames = {t: pooled_all.loc[pooled_all["ticker"] == t]
+                   for t in TICKERS}
 
     # Pooled training set: per ticker, rows dated on or before that
     # ticker's purge cutoff, with features and target fully observed.
     train_parts = []
     cutoffs = {}
     for t in TICKERS:
-        f = feat_frames[t].copy()
-        f["ticker"] = t
+        f = feat_frames[t]
         cutoff = training_cutoff(frames[t].index)
         cutoffs[t] = str(cutoff.date())
         train_parts.append(f.loc[f.index <= cutoff])
     pooled = pd.concat(train_parts).sort_index()
-    train = pooled.dropna(subset=FEATURE_COLUMNS + ["target_rv_21"])
-    model = train_lightgbm(train)
+    train = pooled.dropna(subset=ALL_FEATURE_COLUMNS + ["target_rv_21"])
+    model = train_lightgbm(train, params=FINAL_PARAMS)
 
     future_days = pd.bdate_range(AS_OF + pd.Timedelta(days=1),
                                  periods=HORIZON)
@@ -126,10 +138,10 @@ def build_latest_forecast(frames=None):
     for t in TICKERS:
         f = feat_frames[t]
         latest = f.loc[AS_OF]
-        if latest[FEATURE_COLUMNS].isna().any():
+        if latest[ALL_FEATURE_COLUMNS].isna().any():
             raise RuntimeError(f"latest feature row for {t} has NaNs")
         lgbm_fc = float(model.predict(
-            latest[FEATURE_COLUMNS].to_frame().T)[0])
+            latest[ALL_FEATURE_COLUMNS].to_frame().T.astype(float))[0])
         garch_fc = garch_latest_forecast(f["ret"])
         trailing = float(latest["rv_21"])
         # Difference is taken between the published (rounded) percent
@@ -166,6 +178,7 @@ def build_latest_forecast(frames=None):
         "data_note": data_note or (
             f"Frames supplied by caller; expected to end at "
             f"{AS_OF.date()}."),
+        "model_params": FINAL_PARAMS,
         "training": {
             "rows": int(len(train)),
             "cutoff_by_ticker": cutoffs,

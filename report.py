@@ -54,6 +54,8 @@ def main():
     ax.plot(aligned.index, aligned["realized"] * 100, label="Realized vol (next 21d)", lw=1.2)
     ax.plot(aligned.index, aligned["lightgbm"] * 100, label="LightGBM forecast", lw=1.0)
     ax.plot(aligned.index, aligned["garch"] * 100, label="GARCH(1,1) forecast", lw=1.0)
+    ax.plot(aligned.index, aligned["egarch"] * 100, label="EGARCH forecast", lw=0.8)
+    ax.plot(aligned.index, aligned["gjr_garch"] * 100, label="GJR-GARCH forecast", lw=0.8)
     ax.set_ylabel("Annualized volatility (%)")
     ax.set_title("SPY realized volatility vs model forecasts, test period")
     ax.legend()

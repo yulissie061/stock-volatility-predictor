@@ -7,7 +7,9 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from features import build_features, future_realized_vol, FEATURE_COLUMNS
+from features import (build_features, build_dataset, future_realized_vol,
+                      garman_klass_daily, FEATURE_COLUMNS,
+                      CROSS_SECTIONAL_COLUMNS, ALL_FEATURE_COLUMNS)
 from backtest import rmse, mae, qlike
 
 
@@ -82,6 +84,70 @@ def test_build_features_columns_and_alignment():
     # First realized vol values need a full trailing window.
     assert np.isnan(out["rv_21"].iloc[10])
     assert not np.isnan(out["rv_21"].iloc[30])
+
+
+def test_range_and_shape_features_sane():
+    df = make_prices()
+    out = build_features(df)
+    for col in ["garman_klass_21", "ret_skew_21", "ret_kurt_21"]:
+        assert col in out.columns
+    tail = out.iloc[100:]
+    # Garman Klass is an annualized vol estimate: positive and the same
+    # order of magnitude as realized vol on this synthetic series.
+    assert (tail["garman_klass_21"] > 0).all()
+    assert tail["garman_klass_21"].median() == pytest.approx(
+        tail["rv_21"].median(), rel=0.6)
+    assert np.isfinite(tail["ret_skew_21"]).all()
+    assert np.isfinite(tail["ret_kurt_21"]).all()
+    gk = garman_klass_daily(df["Open"], df["High"], df["Low"], df["Close"])
+    assert (gk >= 0).all()
+
+
+def test_cross_sectional_features_no_lookahead():
+    """Shocking any ticker after date t must not change any ticker's
+    features, including the cross sectional ones, at or before t."""
+    frames = {"AAA": make_prices(seed=7), "BBB": make_prices(seed=11)}
+    base = build_dataset(frames)
+    t_pos = 150
+    shocked = {k: v.copy() for k, v in frames.items()}
+    for col in ["Open", "High", "Low", "Close"]:
+        shocked["BBB"].iloc[t_pos + 1:, shocked["BBB"].columns.get_loc(col)] *= 3.0
+    shocked["BBB"].iloc[t_pos + 1:, shocked["BBB"].columns.get_loc("Volume")] *= 10
+    altered = build_dataset(shocked)
+    dates = frames["AAA"].index[:t_pos + 1]
+    for ticker in ["AAA", "BBB"]:
+        b = base.loc[(base["ticker"] == ticker) & (base.index.isin(dates))]
+        a = altered.loc[(altered["ticker"] == ticker)
+                        & (altered.index.isin(dates))]
+        pd.testing.assert_frame_equal(
+            b[ALL_FEATURE_COLUMNS], a[ALL_FEATURE_COLUMNS],
+            check_exact=False, rtol=1e-10, atol=1e-12)
+
+
+def test_cross_sectional_values():
+    frames = {"AAA": make_prices(seed=7), "BBB": make_prices(seed=11)}
+    ds = build_dataset(frames)
+    for col in CROSS_SECTIONAL_COLUMNS:
+        assert col in ds.columns
+    day = ds.index[100]
+    rows = ds.loc[ds.index == day]
+    med = rows["rv_21"].median()
+    assert rows["cs_median_rv_21"].iloc[0] == pytest.approx(med)
+    assert (rows["rv21_rel_cs_median"]
+            == rows["rv_21"] / rows["cs_median_rv_21"]).all()
+
+
+def test_arch_variants_produce_valid_forecasts():
+    from models import (garch_forecast_series, egarch_forecast_series,
+                        gjr_garch_forecast_series)
+    df = make_prices(n=400, seed=3)
+    rets = df["Close"].pct_change()
+    test_index = df.index[-21:]
+    for fn in (garch_forecast_series, egarch_forecast_series,
+               gjr_garch_forecast_series):
+        preds = fn(rets, test_index)
+        assert preds.notna().all()
+        assert (preds > 0).all() and (preds < 2.0).all()
 
 
 from data import validate_frame, validate_cache, DATA_DIR

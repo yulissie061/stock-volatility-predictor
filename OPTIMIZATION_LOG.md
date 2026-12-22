@@ -30,12 +30,131 @@ belong to the original project window and universe and are never targeted.
   (0.10794065624986737 to 0.10794065624986736). No performance change, as
   expected for a validation only change.
 
+## 2026-12-22, latest forecast capability (predict_latest.py)
+- New permanent script predict_latest.py: trains the pooled LightGBM
+  only on rows whose target is fully known (per ticker cutoff
+  2026-11-19, 21 trading days before the as of date, 29,260 pooled
+  training rows), then forecasts next 21 trading day annualized
+  realized vol from the latest feature row, with a GARCH(1,1) forecast
+  fit on returns up to and including the as of close alongside.
+- First run, as of 2026-12-21 close (cached data already ended
+  2026-12-21 for all 10 tickers, no refresh needed; no intraday
+  2026-12-22 data used). Horizon: 2026-12-22 to approximately
+  2027-01-19. Output in results/latest_forecast.json and .csv.
+- Context: the trailing 21 days were unusually volatile in this data
+  (a large market move on 2026-11-23; NVDA moved 31.5 percent that
+  day), so trailing vol is elevated and both models mostly forecast
+  vol to fall back. SPY: trailing 29.23 percent, LightGBM 22.06,
+  GARCH 19.59, implied vol target position 0.68. QQQ: trailing 43.20,
+  LightGBM 24.74, GARCH 28.70. NVDA: trailing 140.49, LightGBM 43.10,
+  GARCH 65.95. TSLA: trailing 72.93, LightGBM 36.51, GARCH 57.77.
+  Only AAPL (plus 2.28 points) and AMZN (plus 3.02) are forecast up;
+  JPM is flat (plus 0.01).
+- These are volatility magnitude forecasts, not price direction
+  predictions. Tests: 11 passed (2 new: training purge check and
+  forecast table completeness).
+
 ## Backlog (in order)
 1. DONE Data pipeline robustness (missing days, corporate actions, cache checksums).
-2. Feature expansion: Parkinson and Garman Klass volatility, skewness and kurtosis, cross sectional features.
-3. GARCH variants: EGARCH, GJR-GARCH comparison.
-4. LightGBM walk forward hyperparameter tuning.
+2. DONE Feature expansion: Parkinson and Garman Klass volatility, skewness and kurtosis, cross sectional features.
+3. DONE GARCH variants: EGARCH, GJR-GARCH comparison.
+4. DONE LightGBM walk forward hyperparameter tuning.
 5. Strategy improvements: turnover constraint, transaction cost sensitivity.
 6. Risk metrics: max drawdown detail, VaR, rolling Sharpe.
 7. Error breakdown by ticker and by volatility regime.
 8. README and interview talk track polish.
+
+## 2026-12-22, backlog 4 tuning grid PRE-DECLARED (written before any tuning run)
+- Grid (24 combinations, everything else fixed at the current defaults:
+  n_estimators 400, subsample 0.9, random_state 42):
+  num_leaves in {15, 31, 63}; learning_rate in {0.03, 0.05};
+  min_child_samples in {20, 40}; colsample_bytree in {0.8, 1.0}.
+- Selection rule: inside each walk forward fold, the grid is scored only
+  on SPY rows in the last 365 calendar days of that fold's training
+  window (with the usual 21 trading day purge before the validation
+  block), by validation RMSE. The winning combination for that fold is
+  then retrained on the fold's full training window and used for that
+  fold's test year. Test data is never used for selection.
+- The tuned walk forward result will be reported next to the default
+  parameter result either way, improved or not.
+
+## 2026-12-22, backlog 2: feature expansion
+- Added per ticker: garman_klass_21 (Garman Klass range estimator,
+  floored at zero, 21 day mean, annualized), ret_skew_21 and
+  ret_kurt_21 (rolling 21 day return skewness and excess kurtosis).
+  parkinson_21 already existed since v1 and stays. Added cross
+  sectional features in build_dataset: cs_median_rv_21 (pooled median
+  rv_21 that date), rv21_rel_cs_median, rv21_minus_cs_median. All use
+  data up to and including date t only; the existing contamination
+  test now covers the new per ticker features and a new dataset level
+  contamination test covers the cross sectional ones. Tests: 14
+  passed (3 new).
+- Result, honestly: the expanded feature set made the walk forward
+  test metrics WORSE. Test period 2020-01-02 to 2026-11-19, n = 1,731,
+  SPY. LightGBM before: RMSE 0.1079, MAE 0.0631, QLIKE -2.214. After:
+  RMSE 0.1123, MAE 0.0668, QLIKE -1.957. GARCH(1,1) unchanged at
+  0.1081 / 0.0657 / -2.168, so LightGBM now trails GARCH on all three
+  metrics. The new features are heavily used (cs_median_rv_21 is the
+  second most important feature, skew and kurtosis also rank high),
+  which reads as overfitting to the pooled cross section rather than
+  signal for SPY itself. Strategy on the new forecasts: annualized
+  return 9.72 percent (was 9.37), Sharpe 0.64 (was 0.65), max
+  drawdown -23.4 percent (was -19.8). The features stay in the code
+  and in the comparison record; items 3 and 4 below are measured on
+  this expanded set, and any later feature selection work can use
+  this entry as the before picture.
+
+## 2026-12-22, backlog 3: GARCH variants
+- Added EGARCH(1,1,1) and GJR-GARCH(1,1,1) through a shared
+  arch_forecast_series with exactly the same walk forward basis as
+  GARCH(1,1): same test dates, same 21 day refit blocks, same trailing
+  1000 day window ending the day before each block, same percent
+  scaling. One implementation note: the arch package offers no
+  analytic multi step forecast for EGARCH, so EGARCH uses its
+  simulation forecast (1000 simulations, fixed seed 42) while the
+  other two use the analytic forecast. Failed fits would be left NaN;
+  in this run no block failed and all models score on the same
+  n = 1,731 days, test period 2020-01-02 to 2026-11-19, SPY.
+- Results (RMSE / MAE / QLIKE): EGARCH 0.1070 / 0.0660 / -2.246;
+  GJR-GARCH 0.1114 / 0.0698 / -2.292; GARCH(1,1) 0.1081 / 0.0657 /
+  -2.168; LightGBM with the expanded feature set 0.1123 / 0.0668 /
+  -1.957. So EGARCH has the best RMSE, GJR-GARCH the best QLIKE,
+  GARCH(1,1) the best MAE, and the expanded LightGBM currently trails
+  all three ARCH variants on RMSE and QLIKE. Tests: 15 passed
+  (1 new smoke test covering all three ARCH variants).
+
+## 2026-12-22, backlog 4: walk forward LightGBM tuning
+- Ran exactly the pre-declared grid (24 combinations) and selection
+  rule from the pre-declaration above: per fold, grid scored on SPY
+  rows in the last 365 days of the training window with a 21 trading
+  day purge, winner retrained on the full training window. Selection
+  never touched test data. Implementation in tuning.py, integrated
+  into run_backtest as lightgbm_tuned.
+- Chosen parameters by test year (num_leaves / learning_rate /
+  min_child_samples / colsample_bytree): 2020: 15 / 0.03 / 20 / 1.0;
+  2021: 31 / 0.03 / 40 / 0.8; 2022: 15 / 0.03 / 20 / 0.8; 2023: 15 /
+  0.03 / 20 / 0.8; 2024: 15 / 0.03 / 20 / 0.8; 2025: 63 / 0.03 / 20 /
+  1.0; 2026: 15 / 0.03 / 40 / 0.8. Learning rate 0.03 won every fold;
+  the modal winner is 15 / 0.03 / 20 / 0.8.
+- Test result (same period 2020-01-02 to 2026-11-19, n = 1,731, SPY):
+  tuned RMSE 0.1118, MAE 0.0649, QLIKE -2.141 versus default
+  parameters on the same expanded features 0.1123 / 0.0668 / -1.957.
+  Tuning improved all three metrics modestly, MAE by the most, and
+  the tuned MAE is the best of any model in the current comparison.
+  But the tuned LightGBM still trails EGARCH (RMSE 0.1066, QLIKE
+  -2.253) and GARCH(1,1) (RMSE 0.1081, QLIKE -2.168) on RMSE and
+  QLIKE. Note: EGARCH figures moved slightly between the item 3 run
+  (0.1070 / -2.246) and this run (0.1066 / -2.253); its forecast is
+  simulation based and shows small run to run Monte Carlo variation
+  despite the fixed seed.
+- predict_latest.py now trains its final model with the modal tuned
+  parameters (recorded in the output meta as model_params) and was
+  rerun. New latest forecast, as of 2026-12-21 close, next 21 trading
+  days: SPY LightGBM 17.39 percent (was 22.06 in the v1 based run),
+  trailing rv_21 29.23, GARCH 19.59, implied vol target position
+  0.86 (was 0.68). All 10 tickers now forecast vol down versus their
+  trailing readings, which are still elevated by the late November
+  shock in this data. Full table in results/latest_forecast.json.
+- Tests: 15 passed. Strategy (driven by the default parameter
+  LightGBM in run_strategy) unchanged in this run: annualized return
+  9.72 percent, Sharpe 0.64, max drawdown -23.4 percent.

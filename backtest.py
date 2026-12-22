@@ -9,8 +9,9 @@ Both are scored against the same realized target on the same SPY dates.
 import numpy as np
 import pandas as pd
 
-from features import FEATURE_COLUMNS, HORIZON
-from models import train_lightgbm, garch_forecast_series
+from features import ALL_FEATURE_COLUMNS, HORIZON
+from models import (train_lightgbm, garch_forecast_series,
+                    egarch_forecast_series, gjr_garch_forecast_series)
 
 
 def rmse(y_true, y_pred):
@@ -35,7 +36,7 @@ def score(y_true, y_pred):
 
 def walk_forward_lightgbm(dataset, primary="SPY", test_start="2020-01-01"):
     """Return (predictions Series for the primary ticker, importances)."""
-    data = dataset.dropna(subset=FEATURE_COLUMNS + ["target_rv_21"]).copy()
+    data = dataset.dropna(subset=ALL_FEATURE_COLUMNS + ["target_rv_21"]).copy()
     test_years = sorted(data.loc[data.index >= test_start].index.year.unique())
     preds = {}
     importances = {}
@@ -55,10 +56,10 @@ def walk_forward_lightgbm(dataset, primary="SPY", test_start="2020-01-01"):
         if test.empty or len(train) < 500:
             continue
         model = train_lightgbm(train)
-        p = model.predict(test[FEATURE_COLUMNS])
+        p = model.predict(test[ALL_FEATURE_COLUMNS])
         for d, v in zip(test.index, p):
             preds[d] = float(v)
-        importances[str(year)] = dict(zip(FEATURE_COLUMNS,
+        importances[str(year)] = dict(zip(ALL_FEATURE_COLUMNS,
                                           model.feature_importances_.tolist()))
     pred_series = pd.Series(preds).sort_index()
     avg_importance = pd.DataFrame(importances).mean(axis=1).sort_values(ascending=False)
@@ -67,18 +68,31 @@ def walk_forward_lightgbm(dataset, primary="SPY", test_start="2020-01-01"):
 
 def run_backtest(dataset, spy_returns, test_start="2020-01-01"):
     lgb_pred, importance = walk_forward_lightgbm(dataset, "SPY", test_start)
+    from tuning import walk_forward_tuned  # local import: tuning uses score helpers from here
+    tuned_pred, tuned_chosen, tuned_val = walk_forward_tuned(
+        dataset, "SPY", test_start)
     spy = dataset.loc[dataset["ticker"] == "SPY"]
     target = spy["target_rv_21"]
     garch_pred = garch_forecast_series(spy_returns, lgb_pred.index)
+    egarch_pred = egarch_forecast_series(spy_returns, lgb_pred.index)
+    gjr_pred = gjr_garch_forecast_series(spy_returns, lgb_pred.index)
     aligned = pd.DataFrame({
         "realized": target.reindex(lgb_pred.index),
         "lightgbm": lgb_pred,
+        "lightgbm_tuned": tuned_pred,
         "garch": garch_pred,
+        "egarch": egarch_pred,
+        "gjr_garch": gjr_pred,
     }).dropna()
     results = {
         "test_start": str(aligned.index.min().date()),
         "test_end": str(aligned.index.max().date()),
         "lightgbm": score(aligned["realized"], aligned["lightgbm"]),
+        "lightgbm_tuned": score(aligned["realized"], aligned["lightgbm_tuned"]),
+        "lightgbm_tuned_params_by_year": tuned_chosen,
+        "lightgbm_tuned_val_rmse_by_year": tuned_val,
         "garch": score(aligned["realized"], aligned["garch"]),
+        "egarch": score(aligned["realized"], aligned["egarch"]),
+        "gjr_garch": score(aligned["realized"], aligned["gjr_garch"]),
     }
     return aligned, results, importance

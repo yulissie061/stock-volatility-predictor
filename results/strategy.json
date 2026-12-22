@@ -5,11 +5,11 @@
   "period_start": "2020-01-03",
   "period_end": "2026-11-19",
   "strategy": {
-    "annualized_return": 0.09374857376469943,
-    "annualized_vol": 0.14346336967668386,
-    "sharpe": 0.6534669719244421,
-    "max_drawdown": -0.19787898497969925,
-    "total_return": 0.7729205673330892,
+    "annualized_return": 0.09719190660149109,
+    "annualized_vol": 0.15183833619988524,
+    "sharpe": 0.6401012355242375,
+    "max_drawdown": -0.2339578490361467,
+    "total_return": 0.7998978233007106,
     "n_days": 1730
   },
   "buy_and_hold": {
@@ -20,5 +20,5 @@
     "total_return": 1.203558364505024,
     "n_days": 1730
   },
-  "mean_position": 0.9256615089702733
+  "mean_position": 0.9318436178804678
 }
