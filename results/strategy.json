@@ -1,0 +1,24 @@
+{
+  "target_vol": 0.15,
+  "max_leverage": 1.5,
+  "cost_per_unit_turnover": 0.0005,
+  "period_start": "2020-01-03",
+  "period_end": "2026-11-19",
+  "strategy": {
+    "annualized_return": 0.09374857376469943,
+    "annualized_vol": 0.14346336967668386,
+    "sharpe": 0.6534669719244421,
+    "max_drawdown": -0.19787898497969925,
+    "total_return": 0.7729205673330892,
+    "n_days": 1730
+  },
+  "buy_and_hold": {
+    "annualized_return": 0.1353253819798285,
+    "annualized_vol": 0.20081732864950366,
+    "sharpe": 0.6738730312263964,
+    "max_drawdown": -0.34104746893243953,
+    "total_return": 1.203558364505024,
+    "n_days": 1730
+  },
+  "mean_position": 0.9256615089702733
+}

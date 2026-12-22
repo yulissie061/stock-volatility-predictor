@@ -1,0 +1,95 @@
+{
+  "tickers": {
+    "SPY": {
+      "ticker": "SPY",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "78530e753b1ebc2599ccd7329663aafc1988d9261021a15ca31fb79e206cb64d"
+    },
+    "QQQ": {
+      "ticker": "QQQ",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "3f231af49b27a12c805ffa96bd1e4abc783c1a85a9970196a9d20d9a0f1c0d5e"
+    },
+    "AAPL": {
+      "ticker": "AAPL",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "504102b57a1844da48c013961d9f68b657825ff7a1fca65299a3640926ec5681"
+    },
+    "MSFT": {
+      "ticker": "MSFT",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "3a5baec840537b960d406c6b4cecc6b9d09c03a947942dde00eadef75c8e9c7b"
+    },
+    "NVDA": {
+      "ticker": "NVDA",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "46d34120f932baf3265ffcd9c4e51f1c1325eccd7fdcd240d067ba585ef4f21d"
+    },
+    "AMZN": {
+      "ticker": "AMZN",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "7fb80339cc46655584a98a03ea11563a5af1edd60ad4551ec47b45356a4c753b"
+    },
+    "META": {
+      "ticker": "META",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "0cede81653c5c1133cdcc44c367e665da5cfd7e3a997b3b1a190f1470ad711ca"
+    },
+    "GOOGL": {
+      "ticker": "GOOGL",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "936da63b72884e8f83a50759b620ef8a7e9a83bba5d0b3404f85a3bc5205e4d0"
+    },
+    "TSLA": {
+      "ticker": "TSLA",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "ce935beb7fda07d25466b9c413cc78b62ef7e4bf4667d719fde8ffd89103471c"
+    },
+    "JPM": {
+      "ticker": "JPM",
+      "rows": 3010,
+      "ok": true,
+      "issues": [],
+      "missing_trading_days": [],
+      "extreme_moves": [],
+      "sha256": "e7adae9d4790e0e962c04b8e77cfcaf064970be920483aa9eb07322e65efffed"
+    }
+  },
+  "ok": true
+}

@@ -1,0 +1,8 @@
+pandas
+numpy
+yfinance
+lightgbm
+arch
+scikit-learn
+matplotlib
+pytest
