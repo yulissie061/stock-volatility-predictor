@@ -24,6 +24,8 @@ Forecast accuracy, SPY, test period 2020-01-02 to 2026-11-19:
 
 LightGBM is slightly better than GARCH on all three metrics in this reproduction, by a small margin.
 
+Feature ablation note (2026-12-23): an expanded feature set (Garman Klass volatility, return skewness and kurtosis, and cross sectional median features) was tested group by group on the same walk forward basis in `ablation.py`, with full results in `results/ablation.json`. Every added group made RMSE worse on its own, and no leave one group out version of the full set recovered the baseline, so the default model keeps the feature set listed in step 2 above. The expanded columns are still computed and remain available for explicit comparison runs. EGARCH, tested separately, scores RMSE 0.1065 on the same dates, slightly better than LightGBM; see `results/metrics.json` for the full comparison.
+
 Strategy, 2020-01-03 to 2026-11-19 (1,730 trading days, mean position 0.93):
 
 | Series | Annualized return | Annualized vol | Sharpe | Max drawdown | Total return |
@@ -47,6 +49,7 @@ The resume reports 17.8 percent annualized returns and a Sharpe ratio of 1.52 fo
 | `backtest.py` | Expanding window walk forward evaluation with purged boundaries, RMSE, MAE, QLIKE. |
 | `strategy.py` | Volatility targeting strategy on SPY and performance metrics. |
 | `report.py` | Runs the whole pipeline and writes JSON results and charts into `results/`. |
+| `ablation.py` | Group by group feature ablation on the same walk forward basis, writes `results/ablation.json`. |
 | `tests/test_project.py` | Pytest tests: feature no lookahead, target construction, metric functions. |
 | `results/` | `metrics.json`, `strategy.json`, `data_info.json`, forecast and strategy CSVs, feature importance CSV, and three charts (forecasts, strategy equity, feature importance). |
 

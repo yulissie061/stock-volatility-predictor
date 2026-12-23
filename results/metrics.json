@@ -2,69 +2,69 @@
   "test_start": "2020-01-02",
   "test_end": "2026-11-19",
   "lightgbm": {
-    "rmse": 0.11226827454012324,
-    "mae": 0.06677625238609712,
-    "qlike": -1.9572991138873002,
+    "rmse": 0.10794065624986736,
+    "mae": 0.06312121615479223,
+    "qlike": -2.2141757075301753,
     "n": 1731
   },
   "lightgbm_tuned": {
-    "rmse": 0.11182828480697025,
-    "mae": 0.06494766261825159,
-    "qlike": -2.1412381513445893,
+    "rmse": 0.10856885921496912,
+    "mae": 0.06335396189196545,
+    "qlike": -2.232105591716002,
     "n": 1731
   },
   "lightgbm_tuned_params_by_year": {
     "2020": {
       "num_leaves": 15,
-      "learning_rate": 0.03,
+      "learning_rate": 0.05,
       "min_child_samples": 20,
-      "colsample_bytree": 1.0
+      "colsample_bytree": 0.8
     },
     "2021": {
-      "num_leaves": 31,
-      "learning_rate": 0.03,
+      "num_leaves": 63,
+      "learning_rate": 0.05,
       "min_child_samples": 40,
-      "colsample_bytree": 0.8
+      "colsample_bytree": 1.0
     },
     "2022": {
       "num_leaves": 15,
       "learning_rate": 0.03,
-      "min_child_samples": 20,
+      "min_child_samples": 40,
       "colsample_bytree": 0.8
     },
     "2023": {
       "num_leaves": 15,
       "learning_rate": 0.03,
       "min_child_samples": 20,
-      "colsample_bytree": 0.8
+      "colsample_bytree": 1.0
     },
     "2024": {
       "num_leaves": 15,
       "learning_rate": 0.03,
       "min_child_samples": 20,
-      "colsample_bytree": 0.8
+      "colsample_bytree": 1.0
     },
     "2025": {
-      "num_leaves": 63,
-      "learning_rate": 0.03,
+      "num_leaves": 15,
+      "learning_rate": 0.05,
       "min_child_samples": 20,
       "colsample_bytree": 1.0
     },
     "2026": {
       "num_leaves": 15,
       "learning_rate": 0.03,
-      "min_child_samples": 40,
+      "min_child_samples": 20,
       "colsample_bytree": 0.8
     }
   },
   "lightgbm_tuned_val_rmse_by_year": {
-    "2020": 0.06698627185179686,
-    "2021": 0.21655069783687922,
-    "2022": 0.06029673348705356,
-    "2023": 0.06524238837222246,
-    "2024": 0.0628884225767734,
-    "2025": 0.06536098607438275,
-    "2026": 0.10805550033195463
+    "2020": 0.07335683285625878,
+    "2021": 0.21588830001572806,
+    "2022": 0.05939092510418206,
+    "2023": 0.059824896234208454,
+    "2024": 0.048653536124693475,
+    "2025": 0.05118157260577118,
+    "2026": 0.12006739321126442
   },
   "garch": {
     "rmse": 0.10814825997479986,
@@ -73,9 +73,9 @@
     "n": 1731
   },
   "egarch": {
-    "rmse": 0.10660027844757725,
-    "mae": 0.06569198730398751,
-    "qlike": -2.252711888963349,
+    "rmse": 0.10649794032667241,
+    "mae": 0.0655665261513675,
+    "qlike": -2.2503776142276104,
     "n": 1731
   },
   "gjr_garch": {

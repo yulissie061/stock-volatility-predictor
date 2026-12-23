@@ -13,7 +13,7 @@ import pandas as pd
 import lightgbm as lgb
 from arch import arch_model
 
-from features import ALL_FEATURE_COLUMNS, HORIZON, TRADING_DAYS
+from features import ALL_FEATURE_COLUMNS, DEFAULT_FEATURE_COLUMNS, HORIZON, TRADING_DAYS
 
 LGB_PARAMS = dict(
     objective="regression",
@@ -29,12 +29,13 @@ LGB_PARAMS = dict(
 )
 
 
-def train_lightgbm(train_df, params=None):
+def train_lightgbm(train_df, params=None, feature_columns=None):
+    cols = list(feature_columns) if feature_columns is not None else list(DEFAULT_FEATURE_COLUMNS)
     merged = dict(LGB_PARAMS)
     if params:
         merged.update(params)
     model = lgb.LGBMRegressor(**merged)
-    model.fit(train_df[ALL_FEATURE_COLUMNS], train_df["target_rv_21"])
+    model.fit(train_df[cols], train_df["target_rv_21"])
     return model
 
 

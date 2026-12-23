@@ -9,7 +9,7 @@ Both are scored against the same realized target on the same SPY dates.
 import numpy as np
 import pandas as pd
 
-from features import ALL_FEATURE_COLUMNS, HORIZON
+from features import ALL_FEATURE_COLUMNS, DEFAULT_FEATURE_COLUMNS, HORIZON
 from models import (train_lightgbm, garch_forecast_series,
                     egarch_forecast_series, gjr_garch_forecast_series)
 
@@ -34,9 +34,11 @@ def score(y_true, y_pred):
             "qlike": qlike(y_true, y_pred), "n": int(len(y_true))}
 
 
-def walk_forward_lightgbm(dataset, primary="SPY", test_start="2020-01-01"):
+def walk_forward_lightgbm(dataset, primary="SPY", test_start="2020-01-01",
+                          feature_columns=None):
     """Return (predictions Series for the primary ticker, importances)."""
-    data = dataset.dropna(subset=ALL_FEATURE_COLUMNS + ["target_rv_21"]).copy()
+    cols = list(feature_columns) if feature_columns is not None else list(DEFAULT_FEATURE_COLUMNS)
+    data = dataset.dropna(subset=cols + ["target_rv_21"]).copy()
     test_years = sorted(data.loc[data.index >= test_start].index.year.unique())
     preds = {}
     importances = {}
@@ -55,11 +57,11 @@ def walk_forward_lightgbm(dataset, primary="SPY", test_start="2020-01-01"):
                         & (data["ticker"] == primary)]
         if test.empty or len(train) < 500:
             continue
-        model = train_lightgbm(train)
-        p = model.predict(test[ALL_FEATURE_COLUMNS])
+        model = train_lightgbm(train, feature_columns=cols)
+        p = model.predict(test[cols])
         for d, v in zip(test.index, p):
             preds[d] = float(v)
-        importances[str(year)] = dict(zip(ALL_FEATURE_COLUMNS,
+        importances[str(year)] = dict(zip(cols,
                                           model.feature_importances_.tolist()))
     pred_series = pd.Series(preds).sort_index()
     avg_importance = pd.DataFrame(importances).mean(axis=1).sort_values(ascending=False)

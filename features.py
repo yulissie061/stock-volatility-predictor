@@ -32,6 +32,25 @@ CROSS_SECTIONAL_COLUMNS = [
 
 ALL_FEATURE_COLUMNS = FEATURE_COLUMNS + CROSS_SECTIONAL_COLUMNS
 
+# Columns added in backlog 2 (2026-12-22). The backlog 5 ablation
+# (2026-12-23, results/ablation.json) tested each group alone and in
+# combination on the same walk forward basis: every added group made
+# SPY RMSE worse on its own, and removing any single group from the
+# full set did not recover v1 either. Decision: the default model
+# feature set reverts to the v1 columns below. All expanded columns
+# are still computed by build_features and build_dataset, and the
+# full set stays available as ALL_FEATURE_COLUMNS for explicit
+# comparison runs (ablation.py).
+EXPANSION_GROUPS = {
+    "cross_sectional": list(CROSS_SECTIONAL_COLUMNS),
+    "skew_kurt": ["ret_skew_21", "ret_kurt_21"],
+    "garman_klass": ["garman_klass_21"],
+}
+EXPANSION_COLUMNS = [c for cols in EXPANSION_GROUPS.values() for c in cols]
+V1_FEATURE_COLUMNS = [c for c in ALL_FEATURE_COLUMNS
+                      if c not in EXPANSION_COLUMNS]
+DEFAULT_FEATURE_COLUMNS = list(V1_FEATURE_COLUMNS)
+
 
 def daily_returns(close):
     return close.pct_change()

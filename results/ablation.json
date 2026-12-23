@@ -1,0 +1,227 @@
+{
+  "test_note": "Walk forward, default LightGBM params, SPY, same purge and test dates for every config. See ablation.py.",
+  "groups": {
+    "cross_sectional": [
+      "cs_median_rv_21",
+      "rv21_rel_cs_median",
+      "rv21_minus_cs_median"
+    ],
+    "skew_kurt": [
+      "ret_skew_21",
+      "ret_kurt_21"
+    ],
+    "garman_klass": [
+      "garman_klass_21"
+    ]
+  },
+  "configs": {
+    "v1": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow"
+      ],
+      "n_features": 14,
+      "rmse": 0.10794065624986737,
+      "mae": 0.06312121615479223,
+      "qlike": -2.2141757075301753,
+      "n": 1731
+    },
+    "full": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "garman_klass_21",
+        "ret_skew_21",
+        "ret_kurt_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow",
+        "cs_median_rv_21",
+        "rv21_rel_cs_median",
+        "rv21_minus_cs_median"
+      ],
+      "n_features": 20,
+      "rmse": 0.11226827454012324,
+      "mae": 0.06677625238609712,
+      "qlike": -1.9572991138873002,
+      "n": 1731
+    },
+    "full_no_cross_sectional": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "garman_klass_21",
+        "ret_skew_21",
+        "ret_kurt_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow"
+      ],
+      "n_features": 17,
+      "rmse": 0.11201336489811634,
+      "mae": 0.0655200562379963,
+      "qlike": -2.1113577193300106,
+      "n": 1731
+    },
+    "full_no_skew_kurt": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "garman_klass_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow",
+        "cs_median_rv_21",
+        "rv21_rel_cs_median",
+        "rv21_minus_cs_median"
+      ],
+      "n_features": 18,
+      "rmse": 0.11238277732614467,
+      "mae": 0.0671768962932558,
+      "qlike": -2.0800144542564802,
+      "n": 1731
+    },
+    "full_no_garman_klass": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "ret_skew_21",
+        "ret_kurt_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow",
+        "cs_median_rv_21",
+        "rv21_rel_cs_median",
+        "rv21_minus_cs_median"
+      ],
+      "n_features": 19,
+      "rmse": 0.11391050256580125,
+      "mae": 0.06881916462402667,
+      "qlike": -1.9970245722074589,
+      "n": 1731
+    },
+    "v1_plus_cross_sectional": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow",
+        "cs_median_rv_21",
+        "rv21_rel_cs_median",
+        "rv21_minus_cs_median"
+      ],
+      "n_features": 17,
+      "rmse": 0.11393419409076316,
+      "mae": 0.06935046442640504,
+      "qlike": -2.1375977097614345,
+      "n": 1731
+    },
+    "v1_plus_skew_kurt": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow",
+        "ret_skew_21",
+        "ret_kurt_21"
+      ],
+      "n_features": 16,
+      "rmse": 0.11088732496636865,
+      "mae": 0.06580457137748505,
+      "qlike": -2.1303518260276317,
+      "n": 1731
+    },
+    "v1_plus_garman_klass": {
+      "features": [
+        "rv_5",
+        "rv_10",
+        "rv_21",
+        "rv_63",
+        "ret_mean_5",
+        "ret_mean_21",
+        "ret_std_10",
+        "sq_ret_mean_21",
+        "abs_ret_mean_21",
+        "parkinson_21",
+        "range_mean_21",
+        "volume_change_5",
+        "volume_mean_ratio_21",
+        "dow",
+        "garman_klass_21"
+      ],
+      "n_features": 15,
+      "rmse": 0.10898162029090575,
+      "mae": 0.06281195675376733,
+      "qlike": -2.2086771913556222,
+      "n": 1731
+    }
+  }
+}

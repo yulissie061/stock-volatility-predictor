@@ -19,21 +19,21 @@ import pandas as pd
 from arch import arch_model
 
 from data import TICKERS, PRIMARY, DATA_DIR, download_all
-from features import (ALL_FEATURE_COLUMNS, HORIZON, TRADING_DAYS,
-                      build_dataset)
+from features import (DEFAULT_FEATURE_COLUMNS,
+                      HORIZON, TRADING_DAYS, build_dataset)
 from models import train_lightgbm
 from strategy import TARGET_VOL, MAX_LEVERAGE
 
 AS_OF = pd.Timestamp("2026-12-21")
 
 # Final model parameters: the modal winning combination from the
-# walk forward tuning in tuning.py (2026-12-22, backlog 4). Learning
-# rate 0.03 won in all 7 folds; num_leaves 15, min_child_samples 20,
-# colsample_bytree 0.8 was the single most frequent winner (2022,
-# 2023, 2024 folds). The tuned walk forward test metrics are in
-# results/metrics.json under lightgbm_tuned.
+# walk forward tuning in tuning.py rerun on the v1 feature set
+# (2026-12-23, backlog 5). That combination (2023 and 2024 folds) is
+# num_leaves 15, learning_rate 0.03, min_child_samples 20,
+# colsample_bytree 1.0. The tuned walk forward test metrics on the
+# v1 set are in results/metrics.json under lightgbm_tuned.
 FINAL_PARAMS = dict(num_leaves=15, learning_rate=0.03,
-                    min_child_samples=20, colsample_bytree=0.8)
+                    min_child_samples=20, colsample_bytree=1.0)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
 GARCH_WINDOW = 1000
@@ -127,7 +127,7 @@ def build_latest_forecast(frames=None):
         cutoffs[t] = str(cutoff.date())
         train_parts.append(f.loc[f.index <= cutoff])
     pooled = pd.concat(train_parts).sort_index()
-    train = pooled.dropna(subset=ALL_FEATURE_COLUMNS + ["target_rv_21"])
+    train = pooled.dropna(subset=DEFAULT_FEATURE_COLUMNS + ["target_rv_21"])
     model = train_lightgbm(train, params=FINAL_PARAMS)
 
     future_days = pd.bdate_range(AS_OF + pd.Timedelta(days=1),
@@ -138,10 +138,10 @@ def build_latest_forecast(frames=None):
     for t in TICKERS:
         f = feat_frames[t]
         latest = f.loc[AS_OF]
-        if latest[ALL_FEATURE_COLUMNS].isna().any():
+        if latest[DEFAULT_FEATURE_COLUMNS].isna().any():
             raise RuntimeError(f"latest feature row for {t} has NaNs")
         lgbm_fc = float(model.predict(
-            latest[ALL_FEATURE_COLUMNS].to_frame().T.astype(float))[0])
+            latest[DEFAULT_FEATURE_COLUMNS].to_frame().T.astype(float))[0])
         garch_fc = garch_latest_forecast(f["ret"])
         trailing = float(latest["rv_21"])
         # Difference is taken between the published (rounded) percent
@@ -179,6 +179,7 @@ def build_latest_forecast(frames=None):
             f"Frames supplied by caller; expected to end at "
             f"{AS_OF.date()}."),
         "model_params": FINAL_PARAMS,
+        "feature_columns": DEFAULT_FEATURE_COLUMNS,
         "training": {
             "rows": int(len(train)),
             "cutoff_by_ticker": cutoffs,

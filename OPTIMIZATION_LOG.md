@@ -59,10 +59,11 @@ belong to the original project window and universe and are never targeted.
 2. DONE Feature expansion: Parkinson and Garman Klass volatility, skewness and kurtosis, cross sectional features.
 3. DONE GARCH variants: EGARCH, GJR-GARCH comparison.
 4. DONE LightGBM walk forward hyperparameter tuning.
-5. Strategy improvements: turnover constraint, transaction cost sensitivity.
-6. Risk metrics: max drawdown detail, VaR, rolling Sharpe.
-7. Error breakdown by ticker and by volatility regime.
-8. README and interview talk track polish.
+5. DONE Feature ablation and selection (2026-12-23, entry below).
+6. Strategy improvements: turnover constraint, transaction cost sensitivity.
+7. Risk metrics: max drawdown detail, VaR, rolling Sharpe.
+8. Error breakdown by ticker and by volatility regime.
+9. README and interview talk track polish.
 
 ## 2026-12-22, backlog 4 tuning grid PRE-DECLARED (written before any tuning run)
 - Grid (24 combinations, everything else fixed at the current defaults:
@@ -158,3 +159,53 @@ belong to the original project window and universe and are never targeted.
 - Tests: 15 passed. Strategy (driven by the default parameter
   LightGBM in run_strategy) unchanged in this run: annualized return
   9.72 percent, Sharpe 0.64, max drawdown -23.4 percent.
+
+## 2026-12-23, backlog 5: feature ablation and selection
+- Method: ablation.py runs 8 configurations on exactly the same walk
+  forward basis as the main backtest (expanding window, per test year
+  retrain, 21 trading day purge, default LightGBM parameters, SPY,
+  test period 2020-01-02 to 2026-11-19, n = 1,731 for every config).
+  Groups: cross_sectional (cs_median_rv_21, rv21_rel_cs_median,
+  rv21_minus_cs_median), skew_kurt (ret_skew_21, ret_kurt_21),
+  garman_klass (garman_klass_21). Full table in results/ablation.json.
+- Results (RMSE / MAE / QLIKE):
+  v1 0.1079 / 0.0631 / -2.214;
+  full expanded 0.1123 / 0.0668 / -1.957;
+  full minus cross_sectional 0.1120 / 0.0655 / -2.111;
+  full minus skew_kurt 0.1124 / 0.0672 / -2.080;
+  full minus garman_klass 0.1139 / 0.0688 / -1.997;
+  v1 plus cross_sectional 0.1139 / 0.0694 / -2.138;
+  v1 plus skew_kurt 0.1109 / 0.0658 / -2.130;
+  v1 plus garman_klass 0.1090 / 0.0628 / -2.209.
+  The v1 and full rows reproduce the backlog 2 before and after
+  figures exactly, which validates the ablation harness.
+- Reading, honestly: every added group hurts RMSE on its own (cross
+  sectional worst, plus 0.0060; skew and kurtosis plus 0.0030;
+  Garman Klass plus 0.0011, though Garman Klass alone slightly
+  improves MAE). Removing any single group from the full set does
+  not recover v1 either, so the damage is not one bad group, it is
+  the groups interacting. No configuration beats v1 on RMSE.
+- Decision applied: DEFAULT_FEATURE_COLUMNS in features.py is now
+  the v1 column set, and models, backtest, tuning, and
+  predict_latest all use it by default. The expanded columns are
+  still computed and stay available as ALL_FEATURE_COLUMNS for
+  explicit comparison runs; nothing was deleted.
+- Full backtest rerun on the v1 default (report.py): LightGBM
+  0.1079 / 0.0631 / -2.214, exactly the v1 baseline; strategy back
+  to annualized return 9.37 percent, Sharpe 0.65, max drawdown
+  -19.8 percent (expanded set had 9.72 percent, 0.64, -23.4).
+  Tuned LightGBM rerun on the v1 set: RMSE 0.1086, MAE 0.0634,
+  QLIKE -2.232, so tuning on v1 does not beat the default parameters
+  on RMSE (it does post the best QLIKE of the LightGBM variants).
+  EGARCH remains the best RMSE overall at 0.1065 in this rerun.
+- predict_latest.py rerun with the new modal tuned parameters
+  (15 / 0.03 / 20 / 1.0, the 2023 and 2024 fold winner on the v1
+  set). Latest forecast, as of 2026-12-21 close: SPY LightGBM
+  21.99 percent (was 17.39 on the expanded set), trailing rv_21
+  29.23, GARCH 19.59, implied vol target position 0.68 (was 0.86).
+  Data note: on 2026-12-23, yfinance returned no completed
+  2026-12-22 bar (the only extra row was the intraday 2026-12-23
+  bar, which was not used), so 2026-12-21 remains the latest
+  completed close in the cache; cache revalidated clean, 3,010
+  rows per ticker, validation ok.
+- Tests: 19 passed (4 new ablation tests).
