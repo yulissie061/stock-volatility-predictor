@@ -9,6 +9,17 @@ position takes effect. Risk free rate is assumed to be zero for the
 Sharpe ratio. Returns are SPY price returns (dividends excluded, since
 the Close series is unadjusted); buy and hold is scored on the same
 series over the same days, so the comparison is like for like.
+
+Backlog 6 additions (2026-12-24): optional turnover constraints on top
+of the baseline rule, with the baseline as the default so every earlier
+result reproduces exactly.
+- max_daily_turnover: cap on the absolute position change on any one
+  day. The position moves toward the desired level by at most this
+  amount per day.
+- rebalance_band: the position is left unchanged unless the desired
+  level differs from the current position by at least this amount.
+Either constraint can only reduce or delay trading, never increase the
+position beyond the clipped desired level.
 """
 import numpy as np
 import pandas as pd
@@ -32,28 +43,83 @@ def performance(daily_returns):
             "n_days": int(len(r))}
 
 
-def run_strategy(spy_returns, forecast):
+def apply_turnover_constraints(desired, max_daily_turnover=None,
+                               rebalance_band=0.0):
+    """Turn a desired position series into an executable one.
+
+    Starts from a zero position (matching the baseline, whose first
+    turnover charge is the full first position). On each day, if the
+    gap to the desired level is smaller than rebalance_band the
+    position is held; otherwise it moves toward the desired level,
+    capped at max_daily_turnover when that is set.
+    Returns (position Series, turnover Series).
+    """
+    if max_daily_turnover is not None and max_daily_turnover <= 0:
+        raise ValueError("max_daily_turnover must be positive or None")
+    if rebalance_band < 0:
+        raise ValueError("rebalance_band must be non negative")
+    positions = []
+    turnovers = []
+    current = 0.0
+    started = False
+    for want in desired:
+        if pd.isna(want):
+            positions.append(np.nan)
+            turnovers.append(np.nan)
+            continue
+        gap = float(want) - current
+        if started and abs(gap) < rebalance_band:
+            new = current
+        else:
+            move = gap
+            if max_daily_turnover is not None:
+                move = float(np.clip(move, -max_daily_turnover,
+                                     max_daily_turnover))
+            new = current + move
+        turnovers.append(abs(new - current) if started or True else 0.0)
+        # First day: turnover is the full first position, as baseline.
+        if not started:
+            turnovers[-1] = abs(new)
+        positions.append(new)
+        current = new
+        started = True
+    idx = desired.index
+    return (pd.Series(positions, index=idx),
+            pd.Series(turnovers, index=idx))
+
+
+def run_strategy(spy_returns, forecast, cost_per_turnover=COST_PER_TURNOVER,
+                 max_daily_turnover=None, rebalance_band=0.0):
     """forecast: LightGBM annualized vol forecasts indexed by date made."""
     df = pd.DataFrame({"ret": spy_returns, "fc": forecast}).dropna()
     raw_pos = (TARGET_VOL / df["fc"]).clip(lower=0.0, upper=MAX_LEVERAGE)
     # Position decided at close of day s earns the return of day s+1.
-    position = raw_pos.shift(1)
-    turnover = position.diff().abs().fillna(position.abs())
-    strat_ret = position * df["ret"] - COST_PER_TURNOVER * turnover
+    desired = raw_pos.shift(1)
+    position, turnover = apply_turnover_constraints(
+        desired, max_daily_turnover=max_daily_turnover,
+        rebalance_band=rebalance_band)
+    strat_ret = position * df["ret"] - cost_per_turnover * turnover
     out = pd.DataFrame({
         "strategy_return": strat_ret,
         "buy_hold_return": df["ret"],
         "position": position,
+        "turnover": turnover,
     }).dropna()
     results = {
         "target_vol": TARGET_VOL,
         "max_leverage": MAX_LEVERAGE,
-        "cost_per_unit_turnover": COST_PER_TURNOVER,
+        "cost_per_unit_turnover": float(cost_per_turnover),
+        "max_daily_turnover": max_daily_turnover,
+        "rebalance_band": float(rebalance_band),
         "period_start": str(out.index.min().date()),
         "period_end": str(out.index.max().date()),
         "strategy": performance(out["strategy_return"]),
         "buy_and_hold": performance(out["buy_hold_return"]),
         "mean_position": float(out["position"].mean()),
+        "total_turnover": float(out["turnover"].sum()),
+        "mean_daily_turnover": float(out["turnover"].mean()),
+        "max_daily_turnover_observed": float(out["turnover"].max()),
+        "n_rebalance_days": int((out["turnover"] > 1e-12).sum()),
     }
     out["strategy_equity"] = (1.0 + out["strategy_return"]).cumprod()
     out["buy_hold_equity"] = (1.0 + out["buy_hold_return"]).cumprod()

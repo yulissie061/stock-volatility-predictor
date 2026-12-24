@@ -60,7 +60,7 @@ belong to the original project window and universe and are never targeted.
 3. DONE GARCH variants: EGARCH, GJR-GARCH comparison.
 4. DONE LightGBM walk forward hyperparameter tuning.
 5. DONE Feature ablation and selection (2026-12-23, entry below).
-6. Strategy improvements: turnover constraint, transaction cost sensitivity.
+6. DONE Strategy improvements: turnover constraint, transaction cost sensitivity (2026-12-24).
 7. Risk metrics: max drawdown detail, VaR, rolling Sharpe.
 8. Error breakdown by ticker and by volatility regime.
 9. README and interview talk track polish.
@@ -209,3 +209,62 @@ belong to the original project window and universe and are never targeted.
   completed close in the cache; cache revalidated clean, 3,010
   rows per ticker, validation ok.
 - Tests: 19 passed (4 new ablation tests).
+
+## 2026-12-24, backlog 6 grid PRE-DECLARED (written before the sensitivity run)
+- Variants: baseline (no constraint), daily turnover cap 0.25,
+  rebalance band 0.10, cap 0.25 plus band 0.10. Costs per unit
+  turnover: 0, 1, 5, 10, 25 basis points. Same saved walk forward
+  LightGBM forecasts as the baseline strategy, no model retraining.
+- Every cell will be reported either way, improved or not, next to
+  the baseline at the original 5 basis point cost.
+
+## 2026-12-24, backlog 6: strategy improvements, turnover and costs
+- strategy.py now takes optional cost_per_turnover, max_daily_turnover
+  (cap on the absolute position change per day) and rebalance_band
+  (trade only when the desired position differs from the current one
+  by at least the band). Defaults are the original baseline, verified
+  exactly: rerunning the baseline on the saved forecasts reproduces
+  results/strategy.json to the last digit (annualized return
+  0.09374857376469943, Sharpe 0.6534669719244421, drawdown
+  -0.19787898497969925). New turnover bookkeeping is reported in every
+  run: total and mean daily turnover, rebalance days, max daily
+  turnover observed.
+- Sensitivity grid (strategy_analysis.py, pre-declared above, same
+  saved walk forward forecasts, test period 2020-01-03 to 2026-11-19,
+  n = 1,730 days; full table in results/strategy_sensitivity.json):
+  baseline total turnover 144.14 over 1,712 rebalance days, mean
+  position 0.926. Cost sensitivity of the baseline (annualized
+  return / Sharpe): 0 bps 10.42 percent / 0.73; 1 bp 10.21 / 0.71;
+  5 bps 9.37 / 0.65; 10 bps 8.33 / 0.58; 25 bps 5.18 / 0.36.
+  Costs are a first order drag on this strategy, as reported.
+- Cap 0.25 alone: total turnover 137.03, and slightly better at every
+  cost (5 bps: 9.79 percent / 0.68; 25 bps: 5.80 / 0.40). The cap
+  binds rarely, so the turnover saving is small; the gain comes from
+  smoothing the largest one day position jumps.
+- Band 0.10 alone: rebalance days fall to 565, total turnover to
+  103.56 (down 28 percent), and it also improves every cost cell
+  (5 bps: 9.69 percent / 0.67; 25 bps: 6.67 / 0.46).
+- Cap plus band: total turnover 95.97 (down 33 percent), 569
+  rebalance days, best at every cost level (5 bps: 10.14 percent /
+  Sharpe 0.71; 0 bps: 10.84 / 0.76; 25 bps: 7.34 / 0.51). Honest
+  caveat: its maximum drawdown is -19.96 percent at 5 bps, slightly
+  deeper than the baseline -19.79 percent, and these are in sample
+  execution variants on one test period, not a new forecast edge.
+- Decision: the baseline stays the headline default in
+  run_strategy and results/strategy.json for comparability; the
+  constrained variants are opt in parameters, with cap plus band
+  the recommended execution setting when this is presented.
+- Tests: 24 passed (5 new in tests/test_strategy.py: baseline
+  equivalence, cap respected, band reduces trading and every move
+  clears the band, higher cost never helps, invalid constraints
+  rejected).
+- Latest forecast rerun after a data refresh: yfinance on
+  2026-12-24 returned the completed 2026-12-22 and 2026-12-23 bars
+  plus an intraday 2026-12-24 bar, which was trimmed and not used.
+  Cache now ends at the 2026-12-23 close, 3,012 rows per ticker,
+  validation ok. predict_latest AS_OF moved to 2026-12-23. SPY:
+  LightGBM 18.71 percent (was 21.99 as of 2026-12-21), trailing
+  rv_21 20.48 (was 29.23, the late November shock is rolling out of
+  the 21 day window), GARCH 17.77, implied vol target position 0.80
+  (was 0.68). Full table in results/latest_forecast.json.
+- Backlog 6 DONE. Next: 7, risk metrics (VaR, rolling Sharpe).

@@ -2,93 +2,93 @@
   "tickers": {
     "SPY": {
       "ticker": "SPY",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "a4844ebfbdd9c646bc704a5d90ab93978b46f30fb86d5c77d564e39655b0e307"
+      "sha256": "1bdf2bd6cc973b7511f86b907e3df8fe2745337f86047f166bdbf744bbc538e3"
     },
     "QQQ": {
       "ticker": "QQQ",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "403c8b2fb772770e776f75ad84c8e8afe49699cfb06a807cf41c2d6087e561ae"
+      "sha256": "53810ed327efff6d191bacb988397ada108142406f2da23810b371250758939b"
     },
     "AAPL": {
       "ticker": "AAPL",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "b85943fbc753bba4331760a2035bd3540e539c40ebd9b789d8609a44c22c3baf"
+      "sha256": "111de4ce790b7036edf0b3d184b309ef6eb583641a5f5b65d1a89ae4bb59cb3a"
     },
     "MSFT": {
       "ticker": "MSFT",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "ca92596e35348ad08bd6ca5d74a243c95d63fd8c5c0be5ac83f753c19be86480"
+      "sha256": "a76d9624387419e5c7d98be2ba470da6ee5a42ed072bacfabee8a9943d0684dc"
     },
     "NVDA": {
       "ticker": "NVDA",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "6b64d32a67e31c0407dbb50b06e55af509c6d2aece0a46557617079cb999eb92"
+      "sha256": "d3af943e3b674f7ccac5ad8677f3913acc1c4b5276748e7c3e782dbfa7ecb46e"
     },
     "AMZN": {
       "ticker": "AMZN",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "ba1320966c51b5d6b361c2f637820d91d3d85c374599fa091223acf913259236"
+      "sha256": "713c46b45a5f9f4739ee2ffd2d55393ddf30f2975f1ce4c2e93fde8b20dec2b9"
     },
     "META": {
       "ticker": "META",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "46f6998e4c012df5b3b28ca04c6cf3da7cf95f3375ba4a9c5e3ce2345ff1db53"
+      "sha256": "a72e83399b23f1e229969b737dfe358ec1125fb6f8cff62d865333451644c3ac"
     },
     "GOOGL": {
       "ticker": "GOOGL",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "c2cf3a0854462f19c5e67a3b98346ff116d93235013cdbf8f25485af69962c31"
+      "sha256": "d46f78dc080aece9a75d280e47e5cd7a4f55ec3a1ce517a7f93450b44ba6d103"
     },
     "TSLA": {
       "ticker": "TSLA",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "2b4a758990a92ec11ce7c45d9ec7e66e349471a8b499d07523d271bc11a5f553"
+      "sha256": "204f7a0ed9f6a6ff2c569fb670285d037ddf3ef5cdd58da7fab7a4321a107fa7"
     },
     "JPM": {
       "ticker": "JPM",
-      "rows": 3010,
+      "rows": 3012,
       "ok": true,
       "issues": [],
       "missing_trading_days": [],
       "extreme_moves": [],
-      "sha256": "328621d814e2c75c59c024dcbd193fa74745337e1dd5b5fcf14cb8cc38c18838"
+      "sha256": "b3b6e22a6718a3e0dc154b7cb16a176123a2fd36121b201ffe89d0ede591f1b2"
     }
   },
   "ok": true

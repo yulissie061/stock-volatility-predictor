@@ -1,57 +1,57 @@
 {
-  "download_date": "2026-12-23",
+  "download_date": "2026-12-24",
   "requested_start": "2015-01-01",
   "requested_end": "latest available",
   "tickers": {
     "SPY": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "QQQ": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "AAPL": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "MSFT": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "NVDA": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "AMZN": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "META": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "GOOGL": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "TSLA": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     },
     "JPM": {
       "first_date": "2015-01-02",
-      "last_date": "2026-12-21",
-      "rows": 3010
+      "last_date": "2026-12-23",
+      "rows": 3012
     }
   }
 }
