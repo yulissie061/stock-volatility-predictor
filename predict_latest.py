@@ -24,7 +24,7 @@ from features import (DEFAULT_FEATURE_COLUMNS,
 from models import train_lightgbm
 from strategy import TARGET_VOL, MAX_LEVERAGE
 
-AS_OF = pd.Timestamp("2026-12-23")
+AS_OF = pd.Timestamp("2026-12-24")
 
 # Final model parameters: the modal winning combination from the
 # walk forward tuning in tuning.py rerun on the v1 feature set

@@ -1,11 +1,11 @@
 as_of,forecast_horizon,ticker,last_close,daily_return_pct,trailing_rv_21_pct,lightgbm_forecast_vol_pct,garch_forecast_vol_pct,diff_vs_trailing_pp,vol_direction,spy_strategy_position
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),SPY,734.44,0.7877,20.4798,18.7122,17.7743,-1.7676,down,0.8016
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),QQQ,677.26,1.2059,29.8607,26.4908,26.7191,-3.3699,down,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),AAPL,342.43,0.2606,20.9336,22.4658,24.0656,1.5322,up,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),MSFT,460.21,0.2833,37.1106,29.6681,32.7389,-7.4425,down,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),NVDA,140.81,4.3578,71.9595,69.4448,64.1256,-2.5147,down,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),AMZN,273.24,0.1503,29.9339,29.1247,33.6883,-0.8092,flat,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),META,730.22,-0.2486,38.5151,37.151,38.0727,-1.3641,down,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),GOOGL,289.42,-0.1725,40.9065,32.0114,32.2741,-8.8951,down,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),TSLA,394.02,0.4743,54.3224,42.6789,56.593,-11.6435,down,
-2026-12-23,next 21 trading days (2026-12-24 to approximately 2027-01-21),JPM,308.99,0.4845,22.3632,24.2522,22.7281,1.889,up,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),SPY,740.23,0.7884,20.5061,18.0081,17.1706,-2.498,down,0.833
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),QQQ,680.84,0.5286,28.787,24.0714,25.4628,-4.7156,down,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),AAPL,345.67,0.9462,20.5571,21.5569,23.8963,0.9998,flat,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),MSFT,466.63,1.395,37.4103,29.8572,32.3964,-7.5531,down,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),NVDA,141.83,0.7244,69.536,60.5623,60.4118,-8.9737,down,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),AMZN,274.21,0.355,29.3969,30.2012,33.5894,0.8043,flat,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),META,736.89,0.9134,37.6103,41.2731,38.0541,3.6628,up,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),GOOGL,292.91,1.2059,40.8041,31.1737,32.1945,-9.6304,down,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),TSLA,393.52,-0.1269,54.3167,42.7326,56.0436,-11.5841,down,
+2026-12-24,next 21 trading days (2026-12-25 to approximately 2027-01-22),JPM,311.5,0.8123,22.5773,22.0403,22.7035,-0.537,flat,

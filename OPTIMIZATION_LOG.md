@@ -61,7 +61,7 @@ belong to the original project window and universe and are never targeted.
 4. DONE LightGBM walk forward hyperparameter tuning.
 5. DONE Feature ablation and selection (2026-12-23, entry below).
 6. DONE Strategy improvements: turnover constraint, transaction cost sensitivity (2026-12-24).
-7. Risk metrics: max drawdown detail, VaR, rolling Sharpe.
+7. DONE Risk metrics: max drawdown detail, VaR, rolling Sharpe (2026-12-25).
 8. Error breakdown by ticker and by volatility regime.
 9. README and interview talk track polish.
 
@@ -268,3 +268,41 @@ belong to the original project window and universe and are never targeted.
   the 21 day window), GARCH 17.77, implied vol target position 0.80
   (was 0.68). Full table in results/latest_forecast.json.
 - Backlog 6 DONE. Next: 7, risk metrics (VaR, rolling Sharpe).
+
+## 2026-12-25, backlog 7: risk metrics (VaR, CVaR, rolling Sharpe, drawdown detail)
+- New risk.py plus risk_analysis.py: computed on the saved baseline
+  strategy run (results/strategy_daily.csv, 5 bps cost, test period
+  2020-01-03 to 2026-11-19, n = 1,730 days), no model retraining and
+  no change to results/strategy.json. Full table in
+  results/risk_metrics.json.
+- Historical VaR uses the empirical quantile with the lower method
+  (an actually observed day, no interpolation). Strategy daily VaR
+  95 percent -1.47 percent, CVaR 95 -2.19; VaR 99 -2.60, CVaR 99
+  -3.45. Parametric (normal) VaR 99 is -2.07, well inside the
+  historical -2.60, so the strategy return tail is fatter than
+  normal at the 99 level, as expected. Buy and hold is worse on
+  every tail figure (VaR 95 -1.77, CVaR 95 -3.01, VaR 99 -3.55,
+  CVaR 99 -5.38).
+- Rolling 252 day Sharpe, strategy: last 0.44, mean 0.92, min -1.10,
+  max 2.83, positive in 82.5 percent of the 1,479 windows. Buy and
+  hold: last 0.65, mean 1.08, positive in 83.4 percent. Honest read:
+  the vol targeting strategy Sharpe is lower and less often
+  positive than buy and hold on rolling windows too; its edge in
+  this rebuild remains drawdown and tail control, not Sharpe.
+- Drawdown detail, strategy: worst drawdown -19.79 percent (matches
+  strategy.json), peak 2021-11-18, trough 2022-10-12, recovered
+  2023-12-13, 225 trading days down, 294 to recover, 519 under
+  water. Buy and hold worst: -34.10 percent, peak 2020-02-19,
+  trough 2020-03-23 (the COVID crash), recovered 2020-08-18, 126
+  days under water.
+- Tests: 31 passed (7 new in tests/test_risk.py: known series VaR,
+  CVaR at or below VaR, parametric close to historical on normal
+  data, rolling Sharpe on a positive series, drawdown detail with
+  and without recovery, report shape).
+- Latest forecast rerun: cache refreshed to the 2026-12-24 close
+  (2026-12-25 is a market holiday), 3,013 rows per ticker,
+  validation ok. SPY LightGBM 18.01 percent (was 18.71 as of
+  2026-12-23), trailing 20.51, GARCH 17.17, implied vol target
+  position 0.83 (was 0.80).
+- Backlog 7 DONE. Next: 8, error breakdown by ticker and by
+  volatility regime.
