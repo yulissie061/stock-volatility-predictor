@@ -3,8 +3,8 @@
   "forecast_horizon": "next 21 trading days (2026-12-25 to approximately 2027-01-22)",
   "horizon_trading_days": 21,
   "horizon_end_approx": "2027-01-22",
-  "generated_on": "2026-12-25",
-  "data_note": "Cache for ['SPY', 'QQQ', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'TSLA', 'JPM'] did not end at 2026-12-24, so the data was refreshed via data.py before forecasting.",
+  "generated_on": "2026-12-26",
+  "data_note": "Cached data already ended at 2026-12-24 for all 10 tickers; no refresh was needed.",
   "model_params": {
     "num_leaves": 15,
     "learning_rate": 0.03,

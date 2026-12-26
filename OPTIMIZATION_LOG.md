@@ -62,7 +62,7 @@ belong to the original project window and universe and are never targeted.
 5. DONE Feature ablation and selection (2026-12-23, entry below).
 6. DONE Strategy improvements: turnover constraint, transaction cost sensitivity (2026-12-24).
 7. DONE Risk metrics: max drawdown detail, VaR, rolling Sharpe (2026-12-25).
-8. Error breakdown by ticker and by volatility regime.
+8. DONE Error breakdown by ticker and by volatility regime (2026-12-26, entry below).
 9. README and interview talk track polish.
 
 ## 2026-12-22, backlog 4 tuning grid PRE-DECLARED (written before any tuning run)
@@ -306,3 +306,72 @@ belong to the original project window and universe and are never targeted.
   position 0.83 (was 0.80).
 - Backlog 7 DONE. Next: 8, error breakdown by ticker and by
   volatility regime.
+
+## 2026-12-26, backlog 8 PRE-DECLARED (written before the breakdown run)
+- Same walk forward basis as the main backtest: expanding window,
+  retrain once per test year on the pooled universe, 21 trading day
+  purge, default LightGBM parameters, v1 feature set, test period
+  2020-01-01 to the last date with a fully observed target. One pooled
+  model per test year predicts every ticker that year (the SPY run
+  trains exactly the same models; its SPY rows must reproduce the
+  saved metrics.json LightGBM figures, which is the harness check).
+- Models scored per ticker: LightGBM and GARCH(1,1) (same
+  arch_forecast_series basis as the SPY benchmark, fit per ticker on
+  that ticker's own returns). EGARCH and GJR are SPY only in this
+  project and are not in the per ticker breakdown.
+- Per group: RMSE, MAE, QLIKE, bias (mean forecast minus realized),
+  mean realized vol, and n.
+- Regimes are descriptive groupings only, never model inputs: by
+  trailing rv_21 at the forecast date (information available at t),
+  split at the pooled test sample terciles of trailing rv_21 into
+  low, mid, and high. Thresholds are computed from the test sample
+  itself and are reported in the output; the grouping is a summary
+  of where errors fall, not an out of sample rule.
+- Every ticker and every regime will be reported either way.
+
+## 2026-12-26, backlog 8: error breakdown by ticker and by regime
+- New errors.py plus error_analysis.py, on the pre-declared basis
+  above. Pooled rows: 17,340 (1,734 per ticker, test period
+  2020-01-02 to 2026-11-24; the headline SPY period ends 2026-11-19
+  because the aligned headline frame drops 3 dates where another
+  model is NaN). Harness check passed: on the saved aligned SPY
+  dates, LightGBM reproduces metrics.json exactly (n = 1,731,
+  RMSE 0.1079). Full tables in results/error_breakdown.json and
+  results/error_forecasts.csv.
+- Overall pooled: LightGBM RMSE 0.1584, MAE 0.1008, QLIKE -1.047,
+  bias -0.0108. GARCH RMSE 0.1722, MAE 0.1149, QLIKE -1.035,
+  bias +0.0195. LightGBM wins pooled RMSE and MAE, GARCH wins
+  pooled QLIKE narrowly, and GARCH overforecasts on average while
+  LightGBM underforecasts.
+- By ticker (LightGBM RMSE / GARCH RMSE): QQQ 0.1105 / 0.1150;
+  SPY 0.1083 / 0.1081 (a tie in practice, and on the aligned SPY
+  dates LightGBM is 0.1079); MSFT 0.1186 / 0.1397; GOOGL 0.1194 /
+  0.1274; AMZN 0.1218 / 0.1468; AAPL 0.1301 / 0.1317; JPM 0.1459 /
+  0.1598; META 0.1805 / 0.2590; NVDA 0.2138 / 0.2167; TSLA 0.2597 /
+  0.2393. LightGBM has the lower RMSE on 9 of 10 tickers; TSLA is
+  the exception, and it is also the largest absolute error and the
+  largest underforecast bias (bias -0.0715, mean realized 0.6019).
+  NVDA bias -0.0453 and META -0.0309 are the next largest
+  underforecasts. The error ranking tracks the realized vol ranking
+  (TSLA, NVDA, META are the highest vol names), so much of the
+  per ticker gap is vol level, not a ticker specific failure.
+- By regime (trailing rv_21 terciles of the pooled test sample:
+  low at or below 0.2253, high above 0.3566; n = 5,780 each):
+  low LightGBM RMSE 0.0999 vs GARCH 0.1025; mid 0.1484 vs 0.1593;
+  high 0.2081 vs 0.2304. LightGBM wins RMSE and MAE in all three
+  regimes; QLIKE is split (GARCH better in low, LightGBM better in
+  mid and high). Errors scale with the vol level for both models.
+  In the high regime LightGBM underforecasts (bias -0.0216) while
+  GARCH overforecasts (+0.0324); in low, both overforecast slightly.
+- Two small group cautions, reported rather than smoothed over:
+  SPY high regime has only n = 62 days (SPY trailing vol rarely
+  sits in the pooled top tercile); there LightGBM RMSE 0.2513 is
+  worse than GARCH 0.2278 with a large +0.1657 overforecast bias,
+  on a small and unusual sample. TSLA low regime has n = 2 and is
+  not interpretable.
+- Tests: 36 passed (5 new in tests/test_errors.py).
+- Latest forecast rerun: 2026-12-25 was a market holiday, so the
+  latest completed close is still 2026-12-24; the forecast is
+  unchanged, SPY LightGBM 18.01 percent, trailing 20.51, GARCH
+  17.17, implied vol target position 0.83.
+- Backlog 8 DONE. Next and last: 9, README and interview talk track.
